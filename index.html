@@ -127,6 +127,12 @@
         .analytics-detail { display:flex; justify-content:space-between; gap:10px; padding:5px 0 5px 15px; font-size:13px; }
         .analytics-detail span:first-child { overflow-wrap:anywhere; }
         .analytics-detail strong { white-space:nowrap; }
+        .analytics-product { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
+        .analytics-product-title { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:14px; font-weight:700; }
+        .analytics-product-title span:first-child { overflow-wrap:anywhere; }
+        .analytics-product-title .analytics-total { text-align:right; font-size:13px; }
+        .analytics-product .analytics-detail { color:var(--muted); padding-left:12px; }
+        .analytics-product .analytics-detail .analytics-total { font-size:13px; text-align:right; }
         .analytics-bar { display:flex; height:8px; border-radius:8px; overflow:hidden; background:#edece4; margin-top:10px; }
         .analytics-caption { font-size:12px; color:var(--muted); }
         .empty-inventory { text-align:center; padding:40px 10px; color:var(--muted); font-size:14px; }
@@ -573,11 +579,12 @@
         const active=inventory.filter(i=>i.qty>0);
         const byCategory=analyticsMode==='category';
         const firstKey=byCategory ? (i=>i.category||'другое') : placeName;
-        const secondKey=byCategory ? placeName : (i=>i.category||'другое');
+        const productKey=i=>String(i.name||'Продукт').trim().toLocaleLowerCase('ru-RU');
+        const secondKey=byCategory ? productKey : (i=>i.category||'другое');
         const firstOrder=byCategory?categoryOrder:placeOrder;
-        const secondOrder=byCategory?placeOrder:categoryOrder;
+        const secondOrder=byCategory?[]:categoryOrder;
         const firstLabel=key=>byCategory?categoryName(key):'📍 '+key;
-        const secondLabel=key=>byCategory?key:categoryName(key);
+        const secondLabel=(key,items)=>byCategory?(items[0].name||'Продукт'):categoryName(key);
         const groups=splitItems(active,firstKey);
         const renderAnalytics=()=>{
             if(!active.length) return '<div class="stat-card empty-inventory">Пока нет запасов для анализа</div>';
@@ -595,10 +602,21 @@
                 return `<section class="stat-card analytics-card">
                     <div class="analytics-card-head"><strong>${escapeHtml(firstLabel(key))}</strong><span class="analytics-total">${totalsText(items)}</span></div>
                     ${bar}
-                    ${keys.map(sub=>`<details class="analytics-sub">
-                        <summary><span>${escapeHtml(secondLabel(sub))}</span><span class="analytics-total">${totalsText(subgroups.get(sub))}</span></summary>
-                        ${subgroups.get(sub).slice().sort((x,y)=>x.name.localeCompare(y.name,'ru')).map(item=>`<div class="analytics-detail"><span>${escapeHtml(item.name)}</span><strong>${numberText(item.qty)} ${escapeHtml(item.unit)}</strong></div>`).join('')}
-                    </details>`).join('')}
+                    ${keys.map(sub=>{
+                        const entries=subgroups.get(sub);
+                        const label=escapeHtml(secondLabel(sub,entries));
+                        if(byCategory) {
+                            const locations=splitItems(entries,placeName);
+                            return `<div class="analytics-product">
+                                <div class="analytics-product-title"><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></div>
+                                ${orderedKeys([...locations.keys()],placeOrder).map(loc=>`<div class="analytics-detail"><span>📍 ${escapeHtml(loc)}</span><span class="analytics-total">${totalsText(locations.get(loc))}</span></div>`).join('')}
+                            </div>`;
+                        }
+                        return `<details class="analytics-sub">
+                            <summary><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></summary>
+                            ${entries.slice().sort((x,y)=>x.name.localeCompare(y.name,'ru')).map(item=>`<div class="analytics-detail"><span>${escapeHtml(item.name)}</span><strong>${numberText(item.qty)} ${escapeHtml(item.unit)}</strong></div>`).join('')}
+                        </details>`;
+                    }).join('')}
                 </section>`;
             }).join('');
         };
@@ -617,7 +635,7 @@
                         <button type="button" id="analyticsByCategory" class="filter-chip" aria-pressed="${byCategory}">По категориям</button>
                         <button type="button" id="analyticsByPlace" class="filter-chip" aria-pressed="${!byCategory}">По местам</button>
                     </div>
-                    <p class="analytics-caption mb-3">${byCategory?'Категория → место хранения':'Место хранения → категория'}. Нажмите на строку, чтобы увидеть продукты.</p>
+                    <p class="analytics-caption mb-3">${byCategory?'Категория → продукт → место хранения. Количество по каждому месту видно сразу.':'Место хранения → категория → продукт. Нажмите на категорию, чтобы увидеть продукты.'}</p>
                     <div class="space-y-3">${renderAnalytics()}</div>
                 </div>
                 <div class="stat-card p-4"><div class="flex flex-wrap gap-2 mb-3"><button onclick="exportData()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📤 Экспорт</button><button onclick="triggerImport()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📥 Импорт</button><button onclick="clearHistory()" class="w-full py-2 text-red-500 text-[9px] font-bold">🗑 Очистить историю</button></div><div id="historyLogs" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
