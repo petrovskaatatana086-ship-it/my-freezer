@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ScandiFreeze">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/180/snowflake.png">
     <link rel="icon" type="image/png" href="https://img.icons8.com/fluency/48/snowflake.png">
-    <meta name="theme-color" content="#3b82f6">
+    <meta name="theme-color" content="#788e72">
     <title>Scandi Freeze — Умный холодильник</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -64,6 +64,74 @@
         .move-btn { background: #e0f2fe; border: none; color: #0284c7; }
         main { min-height: 60vh; }
         input, select, textarea { font-size: 16px; }
+
+        /* Уютный домашний стиль */
+        :root { --cream:#f6f2e9; --paper:#fffefa; --sage:#788e72; --green:#405b43; --ink:#354c3c; --muted:#697568; --line:#e4e0d6; --sand:#f2e3d0; }
+        body { background:var(--cream); color:var(--ink); }
+        header { background:rgba(246,242,233,.96)!important; max-width:860px; margin:auto; }
+        header #pageTitle { color:var(--ink); font-weight:800; letter-spacing:-.04em; }
+        #mainContent { max-width:860px; margin:auto; padding-left:clamp(12px,4vw,24px); padding-right:clamp(12px,4vw,24px); }
+        .scandi-card,.stat-card { background:var(--paper); border:1px solid var(--line); box-shadow:0 2px 9px #544c3510; }
+        .scandi-card:active { background:var(--paper); }
+        .modal-sheet { background:var(--paper); }
+        .tab-bar { background:rgba(255,254,250,.97); border-color:var(--line); }
+        .tab-bar button { min-height:48px; color:var(--muted); opacity:1; }
+        .tab-bar button.text-blue-600 { color:var(--green); background:#e6ebdf; border-radius:14px; padding:8px 2px; }
+        .tab-bar button span { font-size:11px; text-transform:none; letter-spacing:0; }
+        .fab { background:var(--green); box-shadow:0 5px 15px #405b4333; }
+        .compact-input { border:1px solid var(--line); background:#f7f5ef; border-radius:10px; padding:9px 10px; min-width:0; }
+        .compact-input:focus,.search-input:focus { border-color:var(--sage); box-shadow:0 0 0 2px #788e7233; }
+        .search-input { background:var(--paper); border-color:var(--line); border-radius:14px; min-height:46px; font-size:16px; }
+        .search-clear { width:32px;height:32px;background:#e6ebdf;color:var(--green); }
+        .search-wrapper { margin-bottom:10px; }
+        .inventory-filters,.analytics-switch { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; }
+        .filter-chip { border:1px solid #d6ddcf; background:#e6ebdf; color:var(--ink); border-radius:999px; padding:9px 13px; font-size:13px; font-weight:650; min-height:42px; }
+        .filter-chip[aria-pressed="true"] { background:var(--green); color:white; border-color:var(--green); }
+        .analytics-switch .filter-chip { flex:1; border-radius:12px; }
+        .low-notice { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left; background:var(--sand); color:#79542f; border:1px solid #e6d3bc; border-radius:12px; padding:12px; margin-bottom:16px; font-size:13px; font-weight:650; }
+        .low-notice[aria-pressed="true"] { outline:2px solid #a4774d; }
+        .category-wrapper { margin-bottom:14px; }
+        .category-wrapper>.category-pill { display:flex; width:100%; justify-content:space-between; background:#e6ebdf; color:var(--ink); border-radius:12px; padding:12px 14px; font-size:15px; font-weight:750; text-transform:none; letter-spacing:0; margin-bottom:8px; }
+        .category-products { display:grid; gap:8px; }
+        .category-products>div { margin:0!important; }
+        .inventory-header { gap:8px; padding:12px 13px 9px; border-color:var(--line); }
+        .product-name { font-size:16px; overflow-wrap:anywhere; }
+        .total-badge { background:#e6ebdf; color:var(--green); font-size:13px; }
+        .single-location-row,.multi-location-row { gap:8px; flex-wrap:wrap; padding:8px 12px; border-color:var(--line); }
+        .location-details { display:flex; align-items:center; gap:7px; flex-wrap:wrap; min-width:0; flex:1 1 128px; }
+        .location-tag { background:#edf0e7; color:var(--green); border-radius:7px; padding:4px 7px; font-size:12px; font-weight:600; }
+        .freeze-date { font-size:11px; color:var(--muted); flex-basis:100%; }
+        .product-actions { display:flex; gap:4px; margin-left:auto; }
+        .product-actions button { min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:10px; padding:8px; border:1px solid #dce3d6; background:#edf0e7; color:var(--green); }
+        .product-actions button svg { width:17px; height:17px; }
+        .product-actions .copy-btn { background:#f5e9d8; border-color:#ebddca; color:#79542f; }
+        .day-card { border-left-color:var(--sage); }
+        .text-blue-600,.text-blue-500,.text-slate-900,.text-slate-800 { color:var(--green)!important; }
+        .text-slate-400,.text-slate-500,.text-slate-600,.text-slate-300 { color:var(--muted)!important; }
+        .bg-blue-600,.bg-slate-900 { background:var(--green)!important; }
+        .bg-orange-500 { background:#8a6544!important; }
+        .bg-slate-50,.bg-slate-100 { background:#edece4!important; }
+        .stat-card.bg-blue-600,.stat-card.bg-orange-500 { color:white; }
+        .stat-card h3 { font-size:13px; }
+        .analytics-card { padding:15px; }
+        .analytics-card-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; justify-content:space-between; }
+        .analytics-card-head strong { font-size:16px; }
+        .analytics-total { font-weight:750; color:var(--green); font-size:14px; }
+        .analytics-sub { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+        .analytics-sub summary { cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; min-height:36px; font-weight:650; list-style:none; }
+        .analytics-sub summary::-webkit-details-marker { display:none; }
+        .analytics-sub summary::before { content:'›'; color:var(--green); font-size:19px; }
+        .analytics-sub[open] summary::before { transform:rotate(90deg); }
+        .analytics-sub summary span:first-child { flex:1; }
+        .analytics-sub .analytics-total { text-align:right; font-size:12px; }
+        .analytics-detail { display:flex; justify-content:space-between; gap:10px; padding:5px 0 5px 15px; font-size:13px; }
+        .analytics-detail span:first-child { overflow-wrap:anywhere; }
+        .analytics-detail strong { white-space:nowrap; }
+        .analytics-bar { display:flex; height:8px; border-radius:8px; overflow:hidden; background:#edece4; margin-top:10px; }
+        .analytics-caption { font-size:12px; color:var(--muted); }
+        .empty-inventory { text-align:center; padding:40px 10px; color:var(--muted); font-size:14px; }
+        button:focus-visible,summary:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
+        @media(max-width:360px) { .product-actions { margin-left:0; } .total-badge { white-space:normal; } .analytics-switch .filter-chip { padding:8px; } }
     </style>
 </head>
 <body>
@@ -146,6 +214,42 @@
     let currentTab = 'inventory';
     let pendingPlanItemId = null;
     let inventorySearchQuery = '';
+    let inventoryLocationFilter = '';
+    let inventoryLowOnly = false;
+    let analyticsMode = 'category';
+    const placeOrder = ['Дом','Сарай ст.','Сарай н.'];
+    const placeName = item => item.location || 'Без места';
+    const categoryName = cat => ({ мясо:'🥩 Мясо', курица:'🍗 Курица', рыба:'🐟 Рыба', овощи:'🥦 Овощи', фрукты:'🍎 Фрукты', 'п/ф':'🥟 П/Ф', зелень:'🌿 Зелень', выпечка:'🥐 Выпечка', кулинария:'🥗 Кулинария', другое:'📦 Разное' })[cat] || cat || '📦 Разное';
+    const isLowStock = item => item.qty > 0 && item.qty <= (item.minQty || 1);
+    const numberText = n => Number(n).toLocaleString('ru-RU',{maximumFractionDigits:6});
+    function unitTotals(items) {
+        const totals = new Map();
+        for (const item of items) {
+            let unit = item.unit || 'ед.';
+            let amount = Number(item.qty);
+            if (!Number.isFinite(amount)) continue;
+            if (unit === 'г') { unit='кг'; amount/=1000; }
+            if (unit === 'мл') { unit='л'; amount/=1000; }
+            totals.set(unit,(totals.get(unit)||0)+amount);
+        }
+        return totals;
+    }
+    function totalsText(items) {
+        const totals=unitTotals(items);
+        return [...totals].map(([unit,amount])=>numberText(amount)+' '+escapeHtml(unit)).join(' · ') || '—';
+    }
+    function orderedKeys(keys,order) {
+        return [...order.filter(key=>keys.includes(key)),...keys.filter(key=>!order.includes(key)).sort((a,b)=>a.localeCompare(b,'ru'))];
+    }
+    function splitItems(items,key) {
+        const groups=new Map();
+        for(const item of items) {
+            const value=key(item);
+            if(!groups.has(value)) groups.set(value,[]);
+            groups.get(value).push(item);
+        }
+        return groups;
+    }
     let collapsedCategories = JSON.parse(localStorage.getItem('scandi_collapsed_cats')) || {};
 
     const categoriesMap = { мясо:'pill-meat', курица:'pill-chicken', рыба:'pill-fish', овощи:'pill-veg', фрукты:'pill-fruits', 'п/ф':'pill-pf', выпечка:'pill-bakery', кулинария:'pill-cookery', зелень:'pill-greens', другое:'pill-other' };
@@ -206,7 +310,7 @@
 
     function groupInventoryItems() {
         const groups = new Map();
-        inventory.filter(i => i.qty > 0).forEach(item => {
+        inventory.filter(i => i.qty > 0 && (!inventoryLocationFilter || placeName(i) === inventoryLocationFilter) && (!inventoryLowOnly || isLowStock(i))).forEach(item => {
             if (inventorySearchQuery && !item.name.toLowerCase().includes(inventorySearchQuery.toLowerCase())) return;
             const key = `${item.name.trim().toLowerCase()}|${item.category}`;
             if (!groups.has(key)) {
@@ -253,13 +357,50 @@
         const searchWrapper = document.createElement('div');
         searchWrapper.className = 'search-wrapper';
         searchWrapper.innerHTML = `
-            <input type="text" id="inventorySearch" class="search-input" placeholder="🔍 Поиск продуктов..." value="${escapeHtml(inventorySearchQuery)}">
-            <span id="searchClear" class="search-clear" style="display: ${inventorySearchQuery ? 'flex' : 'none'};">✕</span>
+            <input type="text" id="inventorySearch" class="search-input" placeholder="🔍 Поиск продуктов..." value="${escapeHtml(inventorySearchQuery)}" aria-label="Поиск продуктов">
+            <button type="button" aria-label="Очистить поиск" id="searchClear" class="search-clear" style="display: ${inventorySearchQuery ? 'flex' : 'none'};">✕</button>
         `;
         container.appendChild(searchWrapper);
         const searchInput = searchWrapper.querySelector('#inventorySearch');
         const clearBtn = searchWrapper.querySelector('#searchClear');
         
+        const filters=document.createElement('div');
+        filters.className='inventory-filters';
+        filters.setAttribute('role','group');
+        filters.setAttribute('aria-label','Место хранения');
+        const availablePlaces=orderedKeys([...new Set([...placeOrder,...inventory.filter(i=>i.qty>0).map(placeName)])],placeOrder);
+        if(inventoryLocationFilter && !availablePlaces.includes(inventoryLocationFilter)) inventoryLocationFilter='';
+        for(const place of ['',...availablePlaces]) {
+            const button=document.createElement('button');
+            button.type='button';
+            button.className='filter-chip';
+            button.textContent=place||'Все';
+            button.setAttribute('aria-pressed',String(inventoryLocationFilter===place));
+            button.onclick=()=>{
+                inventoryLocationFilter=place;
+                for(const other of filters.children) other.setAttribute('aria-pressed',String(other===button));
+                refreshProductList();
+            };
+            filters.appendChild(button);
+        }
+        container.appendChild(filters);
+        const lowCount=inventory.filter(isLowStock).length;
+        if(!lowCount) inventoryLowOnly=false;
+        if(lowCount) {
+            const lowButton=document.createElement('button');
+            lowButton.type='button';
+            lowButton.className='low-notice';
+            lowButton.textContent='⚠ Заканчиваются: '+lowCount+' поз.';
+            lowButton.setAttribute('aria-pressed',String(inventoryLowOnly));
+            lowButton.onclick=()=>{
+                inventoryLowOnly=!inventoryLowOnly;
+                lowButton.setAttribute('aria-pressed',String(inventoryLowOnly));
+                lowButton.textContent=inventoryLowOnly?'Показать все запасы':'⚠ Заканчиваются: '+lowCount+' поз.';
+                refreshProductList();
+            };
+            if(inventoryLowOnly) lowButton.textContent='Показать все запасы';
+            container.appendChild(lowButton);
+        }
         const productContainer = document.createElement('div');
         productContainer.id = 'inventoryProductList';
         container.appendChild(productContainer);
@@ -268,12 +409,12 @@
             const groups = groupInventoryItems();
             productContainer.innerHTML = '';
             if (groups.length === 0) {
-                productContainer.innerHTML = `<div class="py-20 text-center opacity-40 text-[9px] font-bold uppercase">${inventorySearchQuery ? 'Ничего не найдено' : 'Нет продуктов'}</div>`;
+                productContainer.innerHTML = `<div class="empty-inventory">${inventorySearchQuery || inventoryLocationFilter || inventoryLowOnly ? 'По выбранным условиям ничего не найдено' : 'Запасов пока нет. Нажмите +, чтобы добавить продукт.'}</div>`;
                 return;
             }
             let lastCat = '';
             let currentCategoryDiv = null;
-            const isSearchActive = inventorySearchQuery.trim() !== '';
+            const isSearchActive = inventorySearchQuery.trim() !== '' || !!inventoryLocationFilter || inventoryLowOnly;
             
             for (const group of groups) {
                 if (lastCat !== group.category) {
@@ -282,15 +423,20 @@
                     const shouldBeCollapsed = !isSearchActive && collapsedCategories[catKey] === true;
                     const wrapper = document.createElement('div');
                     wrapper.className = `category-wrapper ${shouldBeCollapsed ? 'collapsed-category' : ''}`;
-                    const header = document.createElement('div');
+                    const header = document.createElement('button');
+                    header.type='button';
+                    header.setAttribute('aria-expanded',String(!shouldBeCollapsed));
                     header.className = `category-pill ${categoriesMap[catKey]} mt-1 flex items-center`;
-                    header.innerHTML = `${catName} <span class="category-toggle-icon">▼</span>`;
+                    header.innerHTML = `${catName} <span class="category-toggle-icon" aria-hidden="true">▼</span>`;
                     header.onclick = (e) => {
                         e.stopPropagation();
                         if (!isSearchActive) {
                             collapsedCategories[catKey] = !collapsedCategories[catKey];
                             save();
                             refreshProductList();
+                        } else {
+                            const collapsed=wrapper.classList.toggle('collapsed-category');
+                            header.setAttribute('aria-expanded',String(!collapsed));
                         }
                     };
                     const productsDiv = document.createElement('div');
@@ -303,46 +449,31 @@
                 }
                 const card = document.createElement('div');
                 card.className = 'scandi-card mb-3 overflow-hidden';
-                const hasMany = group.items.length > 1;
-                const headerDiv = document.createElement('div');
-                headerDiv.className = 'inventory-header';
-                headerDiv.innerHTML = `<span class="product-name">${escapeHtml(group.name)}</span><span class="total-badge">${group.totalDisplay}</span>`;
+                const headerDiv=document.createElement('div');
+                headerDiv.className='inventory-header';
+                headerDiv.innerHTML=`<span class="product-name">${escapeHtml(group.name)}</span><span class="total-badge">${totalsText(group.items)}</span>`;
                 card.appendChild(headerDiv);
-                
-                if (!hasMany) {
-                    const item = group.items[0];
-                    const isLow = item.qty <= (item.minQty || 1);
-                    const row = document.createElement('div');
-                    row.className = `single-location-row ${isLow ? 'bg-red-50/40' : ''}`;
-                    row.innerHTML = `
-                        <div class="flex items-center gap-2"><i data-lucide="map-pin" class="loc-icon"></i><span class="text-xs font-medium text-slate-600">${item.location}</span><span class="text-sm font-black ${isLow ? 'text-red-500' : 'text-slate-800'}">${item.qty} ${item.unit}</span>${isLow ? '<i data-lucide="alert-triangle" class="w-3 h-3 text-red-500 ml-1"></i>' : ''}</div>
-                        <div class="flex gap-1">
-                            <button class="action-btn p-1.5" onclick="event.stopPropagation(); openEditModal(${item.id})"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                            <button class="copy-btn p-1.5 rounded-lg" onclick="event.stopPropagation(); copyProduct(${item.id})"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                            <button class="action-btn-blue p-1.5 rounded-lg" onclick="event.stopPropagation(); addToPlanFromInv(${item.id})"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i></button>
-                            <button class="move-btn p-1.5 rounded-lg" onclick="event.stopPropagation(); openMoveModal(${item.id})"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i></button>
-                        </div>
-                    `;
+                for(const item of group.items) {
+                    const row=document.createElement('div');
+                    row.className='multi-location-row';
+                    const low=isLowStock(item);
+                    const date=item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date.split('-').reverse().join('.') : '';
+                    row.innerHTML=`
+                      <div class="location-details">
+                        <span class="location-tag">📍 ${escapeHtml(placeName(item))}</span>
+                        <strong class="${low?'text-red-600':'text-slate-800'}">${numberText(item.qty)} ${escapeHtml(item.unit)}</strong>
+                        ${low?'<span class="text-red-600 text-xs">Мало</span>':''}
+                        ${date?'<span class="freeze-date">Заморожено: '+date+'</span>':''}
+                      </div>
+                      <div class="product-actions">
+                        <button type="button" class="action-btn" title="Изменить количество или продукт" aria-label="Редактировать"><i data-lucide="pencil"></i></button>
+                        <button type="button" class="copy-btn" title="Копировать" aria-label="Копировать"><i data-lucide="copy"></i></button>
+                        <button type="button" class="action-btn-blue" title="Добавить в меню" aria-label="В меню"><i data-lucide="calendar-plus"></i></button>
+                        <button type="button" class="move-btn" title="Переместить" aria-label="Переместить"><i data-lucide="arrow-right-left"></i></button>
+                      </div>`;
+                    const actions=[openEditModal,copyProduct,addToPlanFromInv,openMoveModal];
+                    row.querySelectorAll('button').forEach((btn,idx)=>btn.onclick=()=>actions[idx](item.id));
                     card.appendChild(row);
-                } else {
-                    const listDiv = document.createElement('div');
-                    listDiv.className = 'pb-1';
-                    for (const item of group.items) {
-                        const isLow = item.qty <= (item.minQty || 1);
-                        const row = document.createElement('div');
-                        row.className = `multi-location-row ${isLow ? 'bg-red-50/30' : ''}`;
-                        row.innerHTML = `
-                            <div class="flex items-center gap-2"><i data-lucide="map-pin" class="loc-icon"></i><span class="text-xs font-medium text-slate-600 w-24">${item.location}</span><span class="text-sm font-black ${isLow ? 'text-red-500' : 'text-slate-800'}">${item.qty} ${item.unit}</span>${isLow ? '<i data-lucide="alert-triangle" class="w-3 h-3 text-red-500"></i>' : ''}</div>
-                            <div class="flex gap-1">
-                                <button class="action-btn p-1.5" onclick="event.stopPropagation(); openEditModal(${item.id})"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                                <button class="copy-btn p-1.5 rounded-lg" onclick="event.stopPropagation(); copyProduct(${item.id})"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                                <button class="action-btn-blue p-1.5 rounded-lg" onclick="event.stopPropagation(); addToPlanFromInv(${item.id})"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i></button>
-                                <button class="move-btn p-1.5 rounded-lg" onclick="event.stopPropagation(); openMoveModal(${item.id})"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i></button>
-                            </div>
-                        `;
-                        listDiv.appendChild(row);
-                    }
-                    card.appendChild(listDiv);
                 }
                 if (currentCategoryDiv) currentCategoryDiv.appendChild(card);
             }
@@ -439,69 +570,36 @@
         historyData.forEach(l => usage[l.name] = (usage[l.name] || 0) + Math.abs(l.amount));
         const topUsed = Object.entries(usage).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
         
-        // Группировка аналитики: Локация → Категория → Продукты
-        const locMap = {};
-        inventory.filter(i => i.qty > 0).forEach(i => {
-            const loc = i.location || 'Без места';
-            const cat = i.category || 'другое';
-            if (!locMap[loc]) locMap[loc] = {};
-            if (!locMap[loc][cat]) locMap[loc][cat] = [];
-            locMap[loc][cat].push(i);
-        });
-
-        const categoryNames = {
-            мясо:'🥩 Мясо',
-            курица:'🍗 Курица',
-            рыба:'🐟 Рыба',
-            овощи:'🥦 Овощи',
-            фрукты:'🍎 Фрукты',
-            'п/ф':'🥟 П/Ф',
-            зелень:'🌿 Зелень',
-            выпечка:'🥐 Выпечка',
-            кулинария:'🥗 Кулинария',
-            другое:'📦 Разное'
-        };
-
-        const renderLocationAnalytics = () => {
-            const locations = Object.keys(locMap).sort((a, b) => a.localeCompare(b));
-            if (!locations.length) {
-                return '<p class="text-[10px] text-slate-300">Нет продуктов</p>';
-            }
-
-            return locations.map(loc => {
-                const locationCats = Object.keys(locMap[loc]);
-                const orderedCats = [
-                    ...categoryOrder.filter(cat => locationCats.includes(cat)),
-                    ...locationCats.filter(cat => !categoryOrder.includes(cat)).sort((a, b) => a.localeCompare(b))
-                ];
-
-                return `
-                    <div class="mb-4 last:mb-0">
-                        <div class="flex items-center gap-1 mb-2">
-                            <i data-lucide="map-pin" class="w-3 h-3 text-blue-500"></i>
-                            <span class="text-[9px] font-black text-blue-600">${escapeHtml(loc)}</span>
-                        </div>
-                        <div class="pl-3 border-l space-y-3">
-                            ${orderedCats.map(cat => `
-                                <div>
-                                    <div class="category-pill ${categoriesMap[cat] || 'pill-other'} mb-1">
-                                        ${categoryNames[cat] || '📦 Разное'}
-                                    </div>
-                                    <div class="space-y-1">
-                                        ${locMap[loc][cat]
-                                            .sort((a, b) => a.name.localeCompare(b.name))
-                                            .map(i => `
-                                                <div class="flex justify-between text-xs gap-2">
-                                                    <span class="truncate">${escapeHtml(i.name)}</span>
-                                                    <span class="font-bold whitespace-nowrap">${i.qty} ${i.unit}</span>
-                                                </div>
-                                            `).join('')}
-                                    </div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
+        const active=inventory.filter(i=>i.qty>0);
+        const byCategory=analyticsMode==='category';
+        const firstKey=byCategory ? (i=>i.category||'другое') : placeName;
+        const secondKey=byCategory ? placeName : (i=>i.category||'другое');
+        const firstOrder=byCategory?categoryOrder:placeOrder;
+        const secondOrder=byCategory?placeOrder:categoryOrder;
+        const firstLabel=key=>byCategory?categoryName(key):'📍 '+key;
+        const secondLabel=key=>byCategory?key:categoryName(key);
+        const groups=splitItems(active,firstKey);
+        const renderAnalytics=()=>{
+            if(!active.length) return '<div class="stat-card empty-inventory">Пока нет запасов для анализа</div>';
+            return orderedKeys([...groups.keys()],firstOrder).map(key=>{
+                const items=groups.get(key);
+                const subgroups=splitItems(items,secondKey);
+                const keys=orderedKeys([...subgroups.keys()],secondOrder);
+                const totals=unitTotals(items);
+                const colors=['#788e72','#c79e75','#b6a79d','#8fa5ad','#b9b08b'];
+                const bar=totals.size===1 ? '<div class="analytics-bar" aria-hidden="true">'+keys.map((sub,idx)=>{
+                    const sum=[...unitTotals(subgroups.get(sub)).values()][0];
+                    const total=[...totals.values()][0];
+                    return '<span style="width:'+(sum/total*100)+'%;background:'+colors[idx%colors.length]+'"></span>';
+                }).join('')+'</div>' : '';
+                return `<section class="stat-card analytics-card">
+                    <div class="analytics-card-head"><strong>${escapeHtml(firstLabel(key))}</strong><span class="analytics-total">${totalsText(items)}</span></div>
+                    ${bar}
+                    ${keys.map(sub=>`<details class="analytics-sub">
+                        <summary><span>${escapeHtml(secondLabel(sub))}</span><span class="analytics-total">${totalsText(subgroups.get(sub))}</span></summary>
+                        ${subgroups.get(sub).slice().sort((x,y)=>x.name.localeCompare(y.name,'ru')).map(item=>`<div class="analytics-detail"><span>${escapeHtml(item.name)}</span><strong>${numberText(item.qty)} ${escapeHtml(item.unit)}</strong></div>`).join('')}
+                    </details>`).join('')}
+                </section>`;
             }).join('');
         };
 
@@ -509,9 +607,23 @@
             <div class="space-y-4">
                 <div class="grid grid-cols-2 gap-3"><div class="stat-card p-4 bg-blue-600 text-white"><i data-lucide="box" class="w-4 h-4 mb-1 opacity-70"></i><p class="text-[9px] font-black uppercase">Позиций</p><p class="text-xl font-black">${totalPositions}</p></div><div class="stat-card p-4 bg-orange-500 text-white"><i data-lucide="flame" class="w-4 h-4 mb-1 opacity-70"></i><p class="text-[9px] font-black uppercase">Топ расхода</p><p class="text-sm font-black truncate">${escapeHtml(topUsed)}</p></div></div>
                 <div class="stat-card p-4"><div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div><span class="text-[9px] font-black uppercase text-slate-500">Дефицит (${deficitItems.length})</span></div><div class="max-h-48 overflow-y-auto space-y-1">${deficitItems.map(i => `<div class="flex justify-between text-xs py-1"><span class="font-medium">${escapeHtml(i.name)}</span><span class="text-red-500">${i.qty} ${i.unit}</span><span class="text-slate-400 text-[9px]">${i.location}</span></div>`).join('') || '<p class="text-[10px] text-slate-300">✨ Норма</p>'}</div></div>
-                <div class="stat-card p-4"><h3 class="text-[9px] font-black text-slate-400 mb-3 uppercase">По местам</h3>${renderLocationAnalytics()}</div>
+                <div class="stat-card analytics-card">
+                    <p class="analytics-caption">Всего в запасах · доступное количество</p>
+                    <div class="analytics-total" style="font-size:20px;margin-top:4px">${totalsText(active)}</div>
+                    <p class="analytics-caption mt-2">Мест с запасами: ${new Set(active.map(placeName)).size}</p>
+                </div>
+                <div>
+                    <div class="analytics-switch" role="group" aria-label="Группировка аналитики">
+                        <button type="button" id="analyticsByCategory" class="filter-chip" aria-pressed="${byCategory}">По категориям</button>
+                        <button type="button" id="analyticsByPlace" class="filter-chip" aria-pressed="${!byCategory}">По местам</button>
+                    </div>
+                    <p class="analytics-caption mb-3">${byCategory?'Категория → место хранения':'Место хранения → категория'}. Нажмите на строку, чтобы увидеть продукты.</p>
+                    <div class="space-y-3">${renderAnalytics()}</div>
+                </div>
                 <div class="stat-card p-4"><div class="flex flex-wrap gap-2 mb-3"><button onclick="exportData()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📤 Экспорт</button><button onclick="triggerImport()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📥 Импорт</button><button onclick="clearHistory()" class="w-full py-2 text-red-500 text-[9px] font-bold">🗑 Очистить историю</button></div><div id="historyLogs" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
             </div>`;
+        document.getElementById('analyticsByCategory').onclick=()=>{analyticsMode='category'; render();};
+        document.getElementById('analyticsByPlace').onclick=()=>{analyticsMode='place'; render();};
         const logsDiv = document.getElementById('historyLogs');
         [...historyData].reverse().slice(0, 12).forEach(log => {
             const sign = log.amount > 0 ? `+${log.amount}` : `${log.amount}`;
@@ -520,7 +632,7 @@
         });
     }
 
-    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+    function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
 
     function startVoiceRecognition() {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -539,7 +651,8 @@
     function openAddModal() { 
         document.getElementById('editItemId').value = ''; 
         document.getElementById('itemName').value = ''; 
-        document.getElementById('itemQty').value = 1; 
+        document.getElementById('itemQty').value = 1;
+        if(currentTab==='inventory' && placeOrder.includes(inventoryLocationFilter)) document.getElementById('itemLoc').value=inventoryLocationFilter; 
         document.getElementById('itemMinQty').value = 1; 
         document.getElementById('itemDate').valueAsDate = new Date(); 
         document.getElementById('deleteBtn').classList.add('hidden'); 
