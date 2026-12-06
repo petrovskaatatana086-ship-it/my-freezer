@@ -133,6 +133,16 @@
         .analytics-product-title .analytics-total { text-align:right; font-size:13px; }
         .analytics-product .analytics-detail { color:var(--muted); padding-left:12px; }
         .analytics-product .analytics-detail .analytics-total { font-size:13px; text-align:right; }
+        .analytics-fold > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:nowrap; align-items:center; gap:9px; min-height:42px; }
+        .analytics-fold > summary::-webkit-details-marker { display:none; }
+        .analytics-fold > summary::before { content:'›'; flex:0 0 12px; color:var(--green); font-size:23px; line-height:1; text-align:center; }
+        .analytics-fold[open] > summary::before { transform:rotate(90deg); }
+        .analytics-fold > summary > :first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
+        .analytics-fold > summary > .analytics-total { flex:0 1 auto; text-align:right; }
+        .analytics-product.analytics-fold > summary { font-size:14px; }
+        .analytics-card.analytics-fold > summary { min-height:44px; }
+        .analytics-fold-actions { display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px; }
+        .analytics-fold-actions button { padding:8px 11px; min-height:38px; border-radius:10px; background:#e6ebdf; color:var(--green); font-size:12px; font-weight:650; }
         .analytics-bar { display:flex; height:8px; border-radius:8px; overflow:hidden; background:#edece4; margin-top:10px; }
         .analytics-caption { font-size:12px; color:var(--muted); }
         .empty-inventory { text-align:center; padding:40px 10px; color:var(--muted); font-size:14px; }
@@ -223,6 +233,8 @@
     let inventoryLocationFilter = '';
     let inventoryLowOnly = false;
     let analyticsMode = 'category';
+    // Запоминаем раскрытие отдельно для каждого режима в рамках сеанса.
+    const analyticsOpenState = new Map();
     const placeOrder = ['Дом','Сарай ст.','Сарай н.'];
     const placeName = item => item.location || 'Без места';
     const categoryName = cat => ({ мясо:'🥩 Мясо', курица:'🍗 Курица', рыба:'🐟 Рыба', овощи:'🥦 Овощи', фрукты:'🍎 Фрукты', 'п/ф':'🥟 П/Ф', зелень:'🌿 Зелень', выпечка:'🥐 Выпечка', кулинария:'🥗 Кулинария', другое:'📦 Разное' })[cat] || cat || '📦 Разное';
@@ -586,6 +598,11 @@
         const firstLabel=key=>byCategory?categoryName(key):'📍 '+key;
         const secondLabel=(key,items)=>byCategory?(items[0].name||'Продукт'):categoryName(key);
         const groups=splitItems(active,firstKey);
+        const foldAttributes=(level,...keys)=>{
+            const id=JSON.stringify([analyticsMode,level,...keys]);
+            const open=analyticsOpenState.has(id)?analyticsOpenState.get(id):level==='first';
+            return 'data-analytics-fold="'+escapeHtml(id)+'"'+(open?' open':'');
+        };
         const renderAnalytics=()=>{
             if(!active.length) return '<div class="stat-card empty-inventory">Пока нет запасов для анализа</div>';
             return orderedKeys([...groups.keys()],firstOrder).map(key=>{
@@ -599,25 +616,25 @@
                     const total=[...totals.values()][0];
                     return '<span style="width:'+(sum/total*100)+'%;background:'+colors[idx%colors.length]+'"></span>';
                 }).join('')+'</div>' : '';
-                return `<section class="stat-card analytics-card">
-                    <div class="analytics-card-head"><strong>${escapeHtml(firstLabel(key))}</strong><span class="analytics-total">${totalsText(items)}</span></div>
+                return `<details class="stat-card analytics-card analytics-fold" ${foldAttributes("first",key)}>
+                    <summary class="analytics-card-head"><strong>${escapeHtml(firstLabel(key))}</strong><span class="analytics-total">${totalsText(items)}</span></summary>
                     ${bar}
                     ${keys.map(sub=>{
                         const entries=subgroups.get(sub);
                         const label=escapeHtml(secondLabel(sub,entries));
                         if(byCategory) {
                             const locations=splitItems(entries,placeName);
-                            return `<div class="analytics-product">
-                                <div class="analytics-product-title"><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></div>
+                            return `<details class="analytics-product analytics-fold" ${foldAttributes("second",key,sub)}>
+                                <summary class="analytics-product-title"><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></summary>
                                 ${orderedKeys([...locations.keys()],placeOrder).map(loc=>`<div class="analytics-detail"><span>📍 ${escapeHtml(loc)}</span><span class="analytics-total">${totalsText(locations.get(loc))}</span></div>`).join('')}
-                            </div>`;
+                            </details>`;
                         }
-                        return `<details class="analytics-sub">
+                        return `<details class="analytics-sub" ${foldAttributes("second",key,sub)}>
                             <summary><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></summary>
                             ${entries.slice().sort((x,y)=>x.name.localeCompare(y.name,'ru')).map(item=>`<div class="analytics-detail"><span>${escapeHtml(item.name)}</span><strong>${numberText(item.qty)} ${escapeHtml(item.unit)}</strong></div>`).join('')}
                         </details>`;
                     }).join('')}
-                </section>`;
+                </details>`;
             }).join('');
         };
 
@@ -635,13 +652,28 @@
                         <button type="button" id="analyticsByCategory" class="filter-chip" aria-pressed="${byCategory}">По категориям</button>
                         <button type="button" id="analyticsByPlace" class="filter-chip" aria-pressed="${!byCategory}">По местам</button>
                     </div>
-                    <p class="analytics-caption mb-3">${byCategory?'Категория → продукт → место хранения. Количество по каждому месту видно сразу.':'Место хранения → категория → продукт. Нажмите на категорию, чтобы увидеть продукты.'}</p>
+                    <p class="analytics-caption mb-3">${byCategory?'Категория → продукт → место хранения. Нажмите на категорию или название продукта, чтобы раскрыть или свернуть список.':'Место хранения → категория → продукт. Нажмите на место или категорию, чтобы раскрыть или свернуть список.'}</p>
+                    ${active.length?`<div class="analytics-fold-actions"><button type="button" id="analyticsExpandAll">Раскрыть всё</button><button type="button" id="analyticsCollapseAll">Свернуть всё</button></div>`:''}
                     <div class="space-y-3">${renderAnalytics()}</div>
                 </div>
                 <div class="stat-card p-4"><div class="flex flex-wrap gap-2 mb-3"><button onclick="exportData()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📤 Экспорт</button><button onclick="triggerImport()" class="flex-1 py-2 bg-slate-100 rounded-lg text-[9px] font-bold">📥 Импорт</button><button onclick="clearHistory()" class="w-full py-2 text-red-500 text-[9px] font-bold">🗑 Очистить историю</button></div><div id="historyLogs" class="space-y-2 max-h-48 overflow-y-auto"></div></div>
             </div>`;
         document.getElementById('analyticsByCategory').onclick=()=>{analyticsMode='category'; render();};
         document.getElementById('analyticsByPlace').onclick=()=>{analyticsMode='place'; render();};
+        const folds=Array.from(container.querySelectorAll('details[data-analytics-fold]'));
+        for(const fold of folds) {
+            fold.addEventListener('toggle',()=>analyticsOpenState.set(fold.dataset.analyticsFold,fold.open));
+        }
+        const setAllFolds=open=>{
+            for(const fold of folds) {
+                fold.open=open;
+                analyticsOpenState.set(fold.dataset.analyticsFold,open);
+            }
+        };
+        const expandAll=document.getElementById('analyticsExpandAll');
+        const collapseAll=document.getElementById('analyticsCollapseAll');
+        if(expandAll) expandAll.onclick=()=>setAllFolds(true);
+        if(collapseAll) collapseAll.onclick=()=>setAllFolds(false);
         const logsDiv = document.getElementById('historyLogs');
         [...historyData].reverse().slice(0, 12).forEach(log => {
             const sign = log.amount > 0 ? `+${log.amount}` : `${log.amount}`;
