@@ -143,6 +143,17 @@
         .analytics-card.analytics-fold > summary { min-height:44px; }
         .analytics-fold-actions { display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px; }
         .analytics-fold-actions button { padding:8px 11px; min-height:38px; border-radius:10px; background:#e6ebdf; color:var(--green); font-size:12px; font-weight:650; }
+        .analytics-edit-row { align-items:center; flex-wrap:wrap; gap:5px 8px; }
+        .analytics-edit-row > span:first-child { flex:1 1 85px; min-width:0; }
+        .analytics-edit-row .analytics-total { margin-left:auto; }
+        .analytics-edit-btn { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; border-radius:10px; padding:7px; color:var(--green); background:#e6ebdf; border:1px solid #d6ddcf; }
+        .analytics-edit-btn svg { width:16px; height:16px; }
+        .correction-entry { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; background:#f7f5ef; border:1px solid var(--line); border-radius:12px; }
+        .correction-entry input { width:100px; max-width:32vw; text-align:right; font-size:16px; }
+        .correction-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+        .correction-buttons button { flex:1; min-height:44px; padding:10px; border-radius:12px; font-size:13px; font-weight:700; }
+        .correction-zero { width:100%; min-height:44px; padding:10px; border-radius:12px; background:var(--sand); color:#79542f; font-size:13px; font-weight:700; }
+        .correction-error { color:#b91c1c; font-size:13px; }
         .analytics-bar { display:flex; height:8px; border-radius:8px; overflow:hidden; background:#edece4; margin-top:10px; }
         .analytics-caption { font-size:12px; color:var(--muted); }
         .empty-inventory { text-align:center; padding:40px 10px; color:var(--muted); font-size:14px; }
@@ -221,6 +232,21 @@
     </div>
 </div>
 
+<div id="analyticsQtyModal" class="modal-sheet fixed bottom-0 left-0 right-0 z-[60] p-6 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="analyticsQtyTitle" inert>
+    <div class="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-5"></div>
+    <h2 id="analyticsQtyTitle" class="text-xl font-bold mb-2">Уточнить остаток</h2>
+    <p id="analyticsQtyProduct" class="font-bold text-base"></p>
+    <p id="analyticsQtyLocation" class="analytics-caption mt-1 mb-3"></p>
+    <p class="analytics-caption mb-3">Укажите фактическое доступное количество без уже запланированного в меню. Если продукта нет, поставьте 0.</p>
+    <div id="analyticsQtyEntries" class="space-y-2 mb-3"></div>
+    <p id="analyticsQtyError" class="correction-error mb-2" role="alert"></p>
+    <button type="button" class="correction-zero mb-3" onclick="zeroAnalyticsQuantities()">В этом месте ничего нет (0)</button>
+    <div class="correction-buttons">
+        <button type="button" onclick="closeAllModals()" class="bg-slate-100">Отмена</button>
+        <button type="button" onclick="saveAnalyticsQuantities()" class="bg-slate-900 text-white">Сохранить</button>
+    </div>
+</div>
+
 <input type="file" id="importInput" class="hidden" accept=".json" onchange="handleImport(event)">
 
 <script>
@@ -233,6 +259,7 @@
     let inventoryLocationFilter = '';
     let inventoryLowOnly = false;
     let analyticsMode = 'category';
+    let analyticsCorrectionIds = [];
     // Запоминаем раскрытие отдельно для каждого режима в рамках сеанса.
     const analyticsOpenState = new Map();
     const placeOrder = ['Дом','Сарай ст.','Сарай н.'];
@@ -585,7 +612,7 @@
         const totalPositions = inventory.filter(i => i.qty > 0).length;
         const deficitItems = inventory.filter(i => i.qty > 0 && i.qty <= (i.minQty || 1));
         const usage = {};
-        historyData.forEach(l => usage[l.name] = (usage[l.name] || 0) + Math.abs(l.amount));
+        historyData.filter(l=>l.action!=='уточнение остатка').forEach(l => usage[l.name] = (usage[l.name] || 0) + Math.abs(l.amount));
         const topUsed = Object.entries(usage).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
         
         const active=inventory.filter(i=>i.qty>0);
@@ -598,6 +625,11 @@
         const firstLabel=key=>byCategory?categoryName(key):'📍 '+key;
         const secondLabel=(key,items)=>byCategory?(items[0].name||'Продукт'):categoryName(key);
         const groups=splitItems(active,firstKey);
+        const editGroups=[];
+        const editRow=(label,items)=>{
+            const index=editGroups.push(items.map(i=>i.id))-1;
+            return `<div class="analytics-detail analytics-edit-row"><span>${escapeHtml(label)}</span><span class="analytics-total">${totalsText(items)}</span><button type="button" class="analytics-edit-btn" data-analytics-edit="${index}" title="Изменить количество" aria-label="Изменить количество: ${escapeHtml(items[0].name)} — ${escapeHtml(placeName(items[0]))}"><i data-lucide="pencil"></i></button></div>`;
+        };
         const foldAttributes=(level,...keys)=>{
             const id=JSON.stringify([analyticsMode,level,...keys]);
             const open=analyticsOpenState.has(id)?analyticsOpenState.get(id):level==='first';
@@ -626,12 +658,12 @@
                             const locations=splitItems(entries,placeName);
                             return `<details class="analytics-product analytics-fold" ${foldAttributes("second",key,sub)}>
                                 <summary class="analytics-product-title"><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></summary>
-                                ${orderedKeys([...locations.keys()],placeOrder).map(loc=>`<div class="analytics-detail"><span>📍 ${escapeHtml(loc)}</span><span class="analytics-total">${totalsText(locations.get(loc))}</span></div>`).join('')}
+                                ${orderedKeys([...locations.keys()],placeOrder).map(loc=>editRow("📍 "+loc,locations.get(loc))).join('')}
                             </details>`;
                         }
                         return `<details class="analytics-sub" ${foldAttributes("second",key,sub)}>
                             <summary><span>${label}</span><span class="analytics-total">${totalsText(entries)}</span></summary>
-                            ${entries.slice().sort((x,y)=>x.name.localeCompare(y.name,'ru')).map(item=>`<div class="analytics-detail"><span>${escapeHtml(item.name)}</span><strong>${numberText(item.qty)} ${escapeHtml(item.unit)}</strong></div>`).join('')}
+                            ${(()=>{const products=splitItems(entries,productKey);return orderedKeys([...products.keys()],[]).map(name=>editRow(products.get(name)[0].name,products.get(name))).join("");})()}
                         </details>`;
                     }).join('')}
                 </details>`;
@@ -660,6 +692,9 @@
             </div>`;
         document.getElementById('analyticsByCategory').onclick=()=>{analyticsMode='category'; render();};
         document.getElementById('analyticsByPlace').onclick=()=>{analyticsMode='place'; render();};
+        for(const button of container.querySelectorAll('button[data-analytics-edit]')) {
+            button.onclick=()=>openAnalyticsQtyModal(editGroups[Number(button.dataset.analyticsEdit)]);
+        }
         const folds=Array.from(container.querySelectorAll('details[data-analytics-fold]'));
         for(const fold of folds) {
             fold.addEventListener('toggle',()=>analyticsOpenState.set(fold.dataset.analyticsFold,fold.open));
@@ -678,7 +713,7 @@
         [...historyData].reverse().slice(0, 12).forEach(log => {
             const sign = log.amount > 0 ? `+${log.amount}` : `${log.amount}`;
             const dateStr = new Date(log.date).toLocaleDateString('ru-RU', { day:'numeric', month:'short' });
-            logsDiv.innerHTML += `<div class="flex justify-between text-[10px] border-b py-1"><span>${escapeHtml(log.name)}</span><span class="font-black text-red-500">${sign} ${log.unit}</span><span class="text-slate-300">${dateStr}</span></div>`;
+            logsDiv.innerHTML += `<div class="flex justify-between text-[10px] border-b py-1"><span>${escapeHtml(log.name)}${log.action==='уточнение остатка'?'<small class="block text-slate-500">Уточнение · '+escapeHtml(log.location||'')+'</small>':''}</span><span class="font-black ${log.action==='уточнение остатка'?'text-slate-800':'text-red-500'}">${sign} ${escapeHtml(log.unit)}</span><span class="text-slate-300">${dateStr}</span></div>`;
         });
     }
 
@@ -697,7 +732,62 @@
     }
 
     function toggleModal(id, show) { const m = document.getElementById(id); const o = document.getElementById('modalOverlay'); if (show) { o.classList.remove('hidden'); setTimeout(() => m.classList.add('modal-active'), 10); } else { m.classList.remove('modal-active'); setTimeout(() => o.classList.add('hidden'), 250); } }
-    function closeAllModals() { toggleModal('itemModal', false); toggleModal('planModal', false); toggleModal('moveModal', false); pendingPlanItemId = null; }
+    function closeAllModals() { toggleModal('itemModal', false); toggleModal('planModal', false); toggleModal('moveModal', false); toggleModal('analyticsQtyModal', false); document.getElementById('analyticsQtyModal').inert=true; analyticsCorrectionIds=[]; pendingPlanItemId = null; }
+
+    function openAnalyticsQtyModal(ids) {
+        const items=(ids||[]).map(id=>inventory.find(i=>i.id===id)).filter(i=>i && i.qty>0);
+        if(!items.length) { showToast('Продукт больше не числится в запасах',true); return; }
+        analyticsCorrectionIds=items.map(i=>i.id);
+        document.getElementById('analyticsQtyProduct').textContent=items[0].name;
+        document.getElementById('analyticsQtyLocation').textContent='📍 '+placeName(items[0]);
+        document.getElementById('analyticsQtyError').textContent='';
+        const wrapper=document.getElementById('analyticsQtyEntries');
+        wrapper.innerHTML='';
+        items.forEach((item,index)=>{
+            const row=document.createElement('label');
+            row.className='correction-entry';
+            const date=item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date.split('-').reverse().join('.') : '';
+            const title=items.length>1?'Партия '+(index+1)+(date?' · '+date:''):'Количество';
+            row.innerHTML=`<span><strong class="text-sm">${escapeHtml(title)}</strong><small class="block analytics-caption">Было: ${numberText(item.qty)} ${escapeHtml(item.unit)}</small></span><input type="number" inputmode="decimal" min="0" step="any" class="compact-input" aria-label="${escapeHtml(title)} (${escapeHtml(item.unit)})"><span class="text-sm">${escapeHtml(item.unit)}</span>`;
+            row.querySelector('input').value=String(item.qty);
+            wrapper.appendChild(row);
+        });
+        document.getElementById('analyticsQtyModal').inert=false;
+        toggleModal('analyticsQtyModal',true);
+    }
+    function zeroAnalyticsQuantities() {
+        document.querySelectorAll('#analyticsQtyEntries input').forEach(input=>input.value='0');
+        document.getElementById('analyticsQtyError').textContent='';
+    }
+    function applyAnalyticsCorrections(ids,values) {
+        if(!ids.length || ids.length!==values.length || new Set(ids).size!==ids.length) return 'Нет выбранных продуктов.';
+        const updates=ids.map((id,index)=>({item:inventory.find(i=>i.id===id),raw:values[index]}));
+        if(updates.some(u=>!u.item)) return 'Запасы изменились. Откройте редактирование заново.';
+        for(const u of updates) {
+            if(String(u.raw).trim()==='' || !Number.isFinite(Number(u.raw)) || Number(u.raw)<0) return 'Введите неотрицательное количество в каждом поле.';
+        }
+        const now=new Date().toISOString();
+        for(const {item,raw} of updates) {
+            const qty=Number(raw);
+            const delta=Number((qty-Number(item.qty)).toPrecision(12));
+            if(delta===0) continue;
+            // Нулевой остаток не удаляем: меню может ссылаться на эту партию.
+            item.qty=qty;
+            historyData.push({name:item.name,amount:delta,unit:item.unit,location:placeName(item),date:now,action:'уточнение остатка'});
+        }
+        return '';
+    }
+    function saveAnalyticsQuantities() {
+        const inputs=Array.from(document.querySelectorAll('#analyticsQtyEntries input'));
+        const error=applyAnalyticsCorrections(analyticsCorrectionIds,inputs.map(input=>input.value));
+        if(error) { document.getElementById('analyticsQtyError').textContent=error; return; }
+        // Сохраняем раскрытые уровни даже при мгновенном повторном рендере.
+        document.querySelectorAll('details[data-analytics-fold]').forEach(fold=>analyticsOpenState.set(fold.dataset.analyticsFold,fold.open));
+        save();
+        closeAllModals();
+        render();
+        showToast('✅ Остаток уточнён');
+    }
     function openAddModal() { 
         document.getElementById('editItemId').value = ''; 
         document.getElementById('itemName').value = ''; 
