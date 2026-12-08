@@ -154,6 +154,11 @@
         .correction-buttons button { flex:1; min-height:44px; padding:10px; border-radius:12px; font-size:13px; font-weight:700; }
         .correction-zero { width:100%; min-height:44px; padding:10px; border-radius:12px; background:var(--sand); color:#79542f; font-size:13px; font-weight:700; }
         .correction-error { color:#b91c1c; font-size:13px; }
+        .category-create-link { display:block; min-height:40px; padding:7px 8px; border-radius:9px; color:var(--green); background:#e6ebdf; margin-top:5px; font-size:13px; font-weight:700; }
+        .analytics-edit-actions { display:flex; gap:4px; flex-shrink:0; }
+        .analytics-unknown { color:#79542f; font-weight:650; }
+        @media(max-width:360px) { .analytics-edit-row > span:first-child { flex-basis:100%; } }
+        #analyticsQtyModal { overscroll-behavior:contain; }
         .analytics-bar { display:flex; height:8px; border-radius:8px; overflow:hidden; background:#edece4; margin-top:10px; }
         .analytics-caption { font-size:12px; color:var(--muted); }
         .empty-inventory { text-align:center; padding:40px 10px; color:var(--muted); font-size:14px; }
@@ -190,8 +195,9 @@
         <input type="hidden" id="editItemId">
         <div><label class="text-[9px] font-bold text-slate-400 ml-1">Название</label><div class="flex gap-2"><input type="text" id="itemName" class="compact-input flex-1 py-2 text-lg font-bold" placeholder="Куриное филе"><button id="voiceBtn" onclick="startVoiceRecognition()" class="p-2 bg-slate-50 rounded-lg"><i data-lucide="mic" class="w-4 h-4"></i></button></div></div>
         <div class="grid grid-cols-2 gap-4"><div><label class="text-[9px] font-bold text-slate-400 ml-1">Количество</label><input type="number" id="itemQty" step="0.1" class="compact-input w-full py-2 text-xl font-black text-blue-600"></div><div><label class="text-[9px] font-bold text-slate-400 ml-1">Мин. порог</label><input type="number" id="itemMinQty" step="0.1" value="1" class="compact-input w-full py-2 text-xl font-black text-red-400"></div></div>
-        <div class="grid grid-cols-2 gap-4"><div><label class="text-[9px] font-bold text-slate-400 ml-1">Ед. изм.</label><select id="itemUnit" class="compact-input w-full py-2 font-bold"><option value="шт">шт</option><option value="кг">кг</option><option value="г">г</option><option value="мл">мл</option><option value="л">л</option><option value="уп">уп</option></select></div><div><label class="text-[9px] font-bold text-slate-400 ml-1">Категория</label><select id="itemCat" class="compact-input w-full py-2 font-bold"><option value="мясо">🥩 Мясо</option><option value="курица">🍗 Курица</option><option value="рыба">🐟 Рыба</option><option value="овощи">🥦 Овощи</option><option value="фрукты">🍎 Фрукты</option><option value="п/ф">🥟 П/Ф</option><option value="выпечка">🥐 Выпечка</option><option value="кулинария">🥗 Кулинария</option><option value="зелень">🌿 Зелень</option><option value="другое">📦 Разное</option></select></div></div>
-        <div class="grid grid-cols-2 gap-4"><div><label class="text-[9px] font-bold text-slate-400 ml-1">Локация</label><select id="itemLoc" class="compact-input w-full py-2 font-bold"><option value="Дом">🏠 Дом</option><option value="Сарай ст.">🏚 Сарай ст.</option><option value="Сарай н.">🏢 Сарай н.</option></select></div><div><label class="text-[9px] font-bold text-slate-400 ml-1">Годен (дн)</label><input type="number" id="itemShelfLife" value="90" class="compact-input w-full py-2 font-bold"></div></div>
+        <div class="grid grid-cols-2 gap-4"><div><label class="text-[9px] font-bold text-slate-400 ml-1">Ед. изм.</label><select id="itemUnit" class="compact-input w-full py-2 font-bold"><option value="шт">шт</option><option value="кг">кг</option><option value="г">г</option><option value="мл">мл</option><option value="л">л</option><option value="уп">уп</option></select></div><div><label class="text-[9px] font-bold text-slate-400 ml-1">Категория</label><select id="itemCat" class="compact-input w-full py-2 font-bold"><option value="мясо">🥩 Мясо</option><option value="курица">🍗 Курица</option><option value="рыба">🐟 Рыба</option><option value="овощи">🥦 Овощи</option><option value="фрукты">🍎 Фрукты</option><option value="п/ф">🥟 П/Ф</option><option value="выпечка">🥐 Выпечка</option><option value="кулинария">🥗 Кулинария</option><option value="зелень">🌿 Зелень</option><option value="другое">📦 Разное</option></select><button type="button" class="category-create-link" onclick="toggleCategoryCreator()">+ Своя категория</button></div></div>
+        <div id="newCategoryBox" class="hidden space-y-2"><label for="newCategoryName" class="text-sm font-bold">Название новой категории</label><input id="newCategoryName" type="text" maxlength="60" class="compact-input w-full" placeholder="Например, Грибы"><p id="newCategoryError" class="correction-error" role="alert"></p><button type="button" class="category-create-link" onclick="createCustomCategory()">Создать и выбрать</button></div>
+        <div class="grid grid-cols-2 gap-4"><div><label class="text-[9px] font-bold text-slate-400 ml-1">Локация</label><select id="itemLoc" class="compact-input w-full py-2 font-bold"><option value="Дом">🏠 Дом</option><option value="Сарай ст.">🏚 Сарай ст.</option><option value="Сарай н.">🏢 Сарай н.</option><option value="Уточнить место">❓ Уточнить место</option></select></div><div><label class="text-[9px] font-bold text-slate-400 ml-1">Годен (дн)</label><input type="number" id="itemShelfLife" value="90" class="compact-input w-full py-2 font-bold"></div></div>
         <div><label class="text-[9px] font-bold text-slate-400 ml-1">Дата заморозки</label><input type="date" id="itemDate" class="compact-input w-full py-2"></div>
         <div class="flex gap-3 pt-2">
             <button id="deleteBtn" onclick="deleteCurrentItem()" class="flex-1 py-3 bg-red-50 text-red-600 rounded-xl font-black text-[10px] uppercase">Удалить</button>
@@ -223,7 +229,7 @@
         <div><label class="text-[9px] font-bold text-slate-400 ml-1">Из локации</label><p id="moveFromLoc" class="font-medium py-1 text-sm"></p></div>
         <div><label class="text-[9px] font-bold text-slate-400 ml-1">Доступно</label><p id="moveAvailableQty" class="font-black text-blue-600 text-xl"></p></div>
         <div><label class="text-[9px] font-bold text-slate-400 ml-1">Количество для переноса</label><input type="number" id="moveQty" step="0.1" class="compact-input w-full py-2 text-xl font-black text-blue-600"></div>
-        <div><label class="text-[9px] font-bold text-slate-400 ml-1">В локацию</label><select id="moveTargetLoc" class="compact-input w-full py-2 font-bold"><option value="Дом">🏠 Дом</option><option value="Сарай ст.">🏚 Сарай ст.</option><option value="Сарай н.">🏢 Сарай н.</option></select></div>
+        <div><label class="text-[9px] font-bold text-slate-400 ml-1">В локацию</label><select id="moveTargetLoc" class="compact-input w-full py-2 font-bold"><option value="Дом">🏠 Дом</option><option value="Сарай ст.">🏚 Сарай ст.</option><option value="Сарай н.">🏢 Сарай н.</option><option value="Уточнить место">❓ Уточнить место</option></select></div>
         <div class="flex gap-3 pt-2">
             <button onclick="closeAllModals()" class="flex-1 py-3 bg-slate-100 text-slate-600 rounded-xl font-black text-[10px] uppercase">Отмена</button>
             <button onclick="moveAllQuantity()" class="flex-1 py-3 bg-sky-100 text-sky-700 rounded-xl font-black text-[10px] uppercase">Переместить всё</button>
@@ -237,13 +243,15 @@
     <h2 id="analyticsQtyTitle" class="text-xl font-bold mb-2">Уточнить остаток</h2>
     <p id="analyticsQtyProduct" class="font-bold text-base"></p>
     <p id="analyticsQtyLocation" class="analytics-caption mt-1 mb-3"></p>
-    <p class="analytics-caption mb-3">Укажите фактическое доступное количество без уже запланированного в меню. Если продукта нет, поставьте 0.</p>
+    <p id="analyticsQtyHint" class="analytics-caption mb-3"></p>
+    <div id="analyticsMoveTargetBox" class="hidden mb-3"><label for="analyticsMoveTarget" class="text-sm font-bold">Куда перенести</label><select id="analyticsMoveTarget" class="compact-input w-full mt-1"></select><p class="analytics-caption mt-1">«Уточнить место» — для запасов, местонахождение которых ещё не проверено.</p></div>
     <div id="analyticsQtyEntries" class="space-y-2 mb-3"></div>
     <p id="analyticsQtyError" class="correction-error mb-2" role="alert"></p>
-    <button type="button" class="correction-zero mb-3" onclick="zeroAnalyticsQuantities()">В этом месте ничего нет (0)</button>
+    <button id="analyticsZeroBtn" type="button" class="correction-zero mb-3" onclick="zeroAnalyticsQuantities()">В этом месте ничего нет (0)</button>
+    <button id="analyticsMoveAllBtn" type="button" class="correction-zero mb-3 hidden" onclick="fillAnalyticsMoveAll()">Перенести всё количество</button>
     <div class="correction-buttons">
         <button type="button" onclick="closeAllModals()" class="bg-slate-100">Отмена</button>
-        <button type="button" onclick="saveAnalyticsQuantities()" class="bg-slate-900 text-white">Сохранить</button>
+        <button id="analyticsQtySave" type="button" onclick="saveAnalyticsQuantities()" class="bg-slate-900 text-white">Сохранить</button>
     </div>
 </div>
 
@@ -260,11 +268,70 @@
     let inventoryLowOnly = false;
     let analyticsMode = 'category';
     let analyticsCorrectionIds = [];
+    let analyticsAction='edit';
+    let analyticsView=null;
+    let analyticsScrollLocked=false;
+    const neutralPlace='Уточнить место';
+    let customCategories=readCustomCategories();
     // Запоминаем раскрытие отдельно для каждого режима в рамках сеанса.
     const analyticsOpenState = new Map();
-    const placeOrder = ['Дом','Сарай ст.','Сарай н.'];
+    const placeOrder = ['Дом','Сарай ст.','Сарай н.',neutralPlace];
     const placeName = item => item.location || 'Без места';
-    const categoryName = cat => ({ мясо:'🥩 Мясо', курица:'🍗 Курица', рыба:'🐟 Рыба', овощи:'🥦 Овощи', фрукты:'🍎 Фрукты', 'п/ф':'🥟 П/Ф', зелень:'🌿 Зелень', выпечка:'🥐 Выпечка', кулинария:'🥗 Кулинария', другое:'📦 Разное' })[cat] || cat || '📦 Разное';
+    const builtinCategoryNames = { мясо:'🥩 Мясо', курица:'🍗 Курица', рыба:'🐟 Рыба', овощи:'🥦 Овощи', фрукты:'🍎 Фрукты', 'п/ф':'🥟 П/Ф', зелень:'🌿 Зелень', выпечка:'🥐 Выпечка', кулинария:'🥗 Кулинария', другое:'📦 Разное' };
+    const categoryName = cat => Object.prototype.hasOwnProperty.call(builtinCategoryNames,cat)?builtinCategoryNames[cat]:String(cat||'Разное').replace(/^custom:/,'');
+    function readCustomCategories() {
+        try { const values=JSON.parse(localStorage.getItem('scandi_custom_categories')||'[]'); return Array.isArray(values)?values.filter(v=>typeof v==='string' && v.startsWith('custom:') && v.length>7):[]; } catch { return []; }
+    }
+    function allCategoryOrder() {
+        return [...new Set([...categoryOrder,...customCategories,...inventory.map(i=>i.category||'другое')])];
+    }
+    function refreshCategorySelect(selected) {
+        const select=document.getElementById('itemCat');
+        const keep=selected||select.value||'мясо';
+        select.replaceChildren();
+        for(const key of allCategoryOrder()) {
+            const option=document.createElement('option');
+            option.value=key;
+            option.textContent=categoryName(key);
+            select.appendChild(option);
+        }
+        select.value=allCategoryOrder().includes(keep)?keep:'мясо';
+    }
+    function ensureLocationOption(selected) {
+        const select=document.getElementById('itemLoc');
+        const key=selected||neutralPlace;
+        if(!Array.from(select.options).some(o=>o.value===key)) {
+            const option=document.createElement('option');
+            option.value=key; option.textContent=key; select.appendChild(option);
+        }
+        select.value=key;
+    }
+    function resetCategoryCreator() {
+        document.getElementById('newCategoryBox').classList.add('hidden');
+        document.getElementById('newCategoryName').value='';
+        document.getElementById('newCategoryError').textContent='';
+    }
+    function toggleCategoryCreator() {
+        document.getElementById('newCategoryBox').classList.toggle('hidden');
+    }
+    function registerCategory(raw) {
+        const name=String(raw||'').trim().replace(/\s+/g,' ');
+        if(!name||name.length>60) return {error:'Введите название от 1 до 60 символов.'};
+        const normalized=name.toLocaleLowerCase('ru-RU');
+        const existing=allCategoryOrder().find(key=>[key,categoryName(key).replace(/^[^\p{L}\p{N}]+/u,'')].some(v=>v.toLocaleLowerCase('ru-RU')===normalized));
+        if(existing) return {key:existing};
+        const key='custom:'+name;
+        customCategories.push(key);
+        return {key};
+    }
+    function createCustomCategory() {
+        const result=registerCategory(document.getElementById('newCategoryName').value);
+        if(result.error) {document.getElementById('newCategoryError').textContent=result.error;return;}
+        localStorage.setItem('scandi_custom_categories',JSON.stringify(customCategories));
+        refreshCategorySelect(result.key);
+        resetCategoryCreator();
+        showToast('Категория выбрана');
+    }
     const isLowStock = item => item.qty > 0 && item.qty <= (item.minQty || 1);
     const numberText = n => Number(n).toLocaleString('ru-RU',{maximumFractionDigits:6});
     function unitTotals(items) {
@@ -314,6 +381,7 @@
         localStorage.setItem('scandi_history_v9', JSON.stringify(historyData));
         localStorage.setItem('scandi_menu_v9', JSON.stringify(menuPlan));
         localStorage.setItem('scandi_collapsed_cats', JSON.stringify(collapsedCategories));
+        localStorage.setItem('scandi_custom_categories',JSON.stringify(customCategories));
     }
 
     function cleanupOrphanPlanItems() {
@@ -391,8 +459,8 @@
                 totalDisplay
             };
         }).sort((a,b) => {
-            const idxA = categoryOrder.indexOf(a.category);
-            const idxB = categoryOrder.indexOf(b.category);
+            const idxA = allCategoryOrder().indexOf(a.category);
+            const idxB = allCategoryOrder().indexOf(b.category);
             if (idxA !== idxB) return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
             return a.name.localeCompare(b.name);
         });
@@ -464,15 +532,15 @@
             for (const group of groups) {
                 if (lastCat !== group.category) {
                     const catKey = group.category;
-                    const catName = { мясо:'🥩 Мясо', курица:'🍗 Курица', рыба:'🐟 Рыба', овощи:'🥦 Овощи', фрукты:'🍎 Фрукты', 'п/ф':'🥟 П/Ф', зелень:'🌿 Зелень', выпечка:'🥐 Выпечка', кулинария:'🥗 Кулинария', другое:'📦 Разное' }[catKey] || 'Разное';
+                    const catName = categoryName(catKey);
                     const shouldBeCollapsed = !isSearchActive && collapsedCategories[catKey] === true;
                     const wrapper = document.createElement('div');
                     wrapper.className = `category-wrapper ${shouldBeCollapsed ? 'collapsed-category' : ''}`;
                     const header = document.createElement('button');
                     header.type='button';
                     header.setAttribute('aria-expanded',String(!shouldBeCollapsed));
-                    header.className = `category-pill ${categoriesMap[catKey]} mt-1 flex items-center`;
-                    header.innerHTML = `${catName} <span class="category-toggle-icon" aria-hidden="true">▼</span>`;
+                    header.className = `category-pill ${Object.prototype.hasOwnProperty.call(categoriesMap,catKey)?categoriesMap[catKey]:'pill-other'} mt-1 flex items-center`;
+                    header.innerHTML = `${escapeHtml(catName)} <span class="category-toggle-icon" aria-hidden="true">▼</span>`;
                     header.onclick = (e) => {
                         e.stopPropagation();
                         if (!isSearchActive) {
@@ -551,8 +619,9 @@
         document.getElementById('itemQty').value = original.qty;
         document.getElementById('itemMinQty').value = original.minQty;
         document.getElementById('itemUnit').value = original.unit;
-        document.getElementById('itemCat').value = original.category;
-        document.getElementById('itemLoc').value = original.location;
+        refreshCategorySelect(original.category);
+        resetCategoryCreator();
+        ensureLocationOption(original.location);
         document.getElementById('itemDate').value = original.date || new Date().toISOString().split('T')[0];
         document.getElementById('deleteBtn').classList.add('hidden');
         toggleModal('itemModal', true);
@@ -612,7 +681,7 @@
         const totalPositions = inventory.filter(i => i.qty > 0).length;
         const deficitItems = inventory.filter(i => i.qty > 0 && i.qty <= (i.minQty || 1));
         const usage = {};
-        historyData.filter(l=>l.action!=='уточнение остатка').forEach(l => usage[l.name] = (usage[l.name] || 0) + Math.abs(l.amount));
+        historyData.filter(l=>!['уточнение остатка','перемещение'].includes(l.action)).forEach(l => usage[l.name] = (usage[l.name] || 0) + Math.abs(l.amount));
         const topUsed = Object.entries(usage).sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
         
         const active=inventory.filter(i=>i.qty>0);
@@ -620,15 +689,17 @@
         const firstKey=byCategory ? (i=>i.category||'другое') : placeName;
         const productKey=i=>String(i.name||'Продукт').trim().toLocaleLowerCase('ru-RU');
         const secondKey=byCategory ? productKey : (i=>i.category||'другое');
-        const firstOrder=byCategory?categoryOrder:placeOrder;
-        const secondOrder=byCategory?[]:categoryOrder;
+        const firstOrder=byCategory?allCategoryOrder():placeOrder;
+        const secondOrder=byCategory?[]:allCategoryOrder();
         const firstLabel=key=>byCategory?categoryName(key):'📍 '+key;
         const secondLabel=(key,items)=>byCategory?(items[0].name||'Продукт'):categoryName(key);
         const groups=splitItems(active,firstKey);
         const editGroups=[];
         const editRow=(label,items)=>{
             const index=editGroups.push(items.map(i=>i.id))-1;
-            return `<div class="analytics-detail analytics-edit-row"><span>${escapeHtml(label)}</span><span class="analytics-total">${totalsText(items)}</span><button type="button" class="analytics-edit-btn" data-analytics-edit="${index}" title="Изменить количество" aria-label="Изменить количество: ${escapeHtml(items[0].name)} — ${escapeHtml(placeName(items[0]))}"><i data-lucide="pencil"></i></button></div>`;
+            const anchor=JSON.stringify([analyticsMode,items[0].category||'другое',productKey(items[0]),placeName(items[0])]);
+            const aria=escapeHtml(items[0].name+' — '+placeName(items[0]));
+            return `<div class="analytics-detail analytics-edit-row" data-analytics-anchor="${escapeHtml(anchor)}"><span class="${placeName(items[0])===neutralPlace?'analytics-unknown':''}">${escapeHtml(label)}</span><span class="analytics-total">${totalsText(items)}</span><span class="analytics-edit-actions"><button type="button" class="analytics-edit-btn" data-analytics-edit="${index}" title="Изменить количество" aria-label="Изменить количество: ${aria}"><i data-lucide="pencil"></i></button><button type="button" class="analytics-edit-btn" data-analytics-move="${index}" title="Перенести" aria-label="Перенести: ${aria}"><i data-lucide="arrow-right-left"></i></button></span></div>`;
         };
         const foldAttributes=(level,...keys)=>{
             const id=JSON.stringify([analyticsMode,level,...keys]);
@@ -693,7 +764,10 @@
         document.getElementById('analyticsByCategory').onclick=()=>{analyticsMode='category'; render();};
         document.getElementById('analyticsByPlace').onclick=()=>{analyticsMode='place'; render();};
         for(const button of container.querySelectorAll('button[data-analytics-edit]')) {
-            button.onclick=()=>openAnalyticsQtyModal(editGroups[Number(button.dataset.analyticsEdit)]);
+            button.onclick=()=>openAnalyticsQtyModal(editGroups[Number(button.dataset.analyticsEdit)],'edit',button);
+        }
+        for(const button of container.querySelectorAll('button[data-analytics-move]')) {
+            button.onclick=()=>openAnalyticsQtyModal(editGroups[Number(button.dataset.analyticsMove)],'move',button);
         }
         const folds=Array.from(container.querySelectorAll('details[data-analytics-fold]'));
         for(const fold of folds) {
@@ -713,7 +787,7 @@
         [...historyData].reverse().slice(0, 12).forEach(log => {
             const sign = log.amount > 0 ? `+${log.amount}` : `${log.amount}`;
             const dateStr = new Date(log.date).toLocaleDateString('ru-RU', { day:'numeric', month:'short' });
-            logsDiv.innerHTML += `<div class="flex justify-between text-[10px] border-b py-1"><span>${escapeHtml(log.name)}${log.action==='уточнение остатка'?'<small class="block text-slate-500">Уточнение · '+escapeHtml(log.location||'')+'</small>':''}</span><span class="font-black ${log.action==='уточнение остатка'?'text-slate-800':'text-red-500'}">${sign} ${escapeHtml(log.unit)}</span><span class="text-slate-300">${dateStr}</span></div>`;
+            logsDiv.innerHTML += `<div class="flex justify-between text-[10px] border-b py-1"><span>${escapeHtml(log.name)}${['уточнение остатка','перемещение'].includes(log.action)?'<small class="block text-slate-500">'+(log.action==='перемещение'?'Перенос':'Уточнение')+' · '+escapeHtml(log.location||'')+'</small>':''}</span><span class="font-black ${['уточнение остатка','перемещение'].includes(log.action)?'text-slate-800':'text-red-500'}">${sign} ${escapeHtml(log.unit)}</span><span class="text-slate-300">${dateStr}</span></div>`;
         });
     }
 
@@ -732,12 +806,85 @@
     }
 
     function toggleModal(id, show) { const m = document.getElementById(id); const o = document.getElementById('modalOverlay'); if (show) { o.classList.remove('hidden'); setTimeout(() => m.classList.add('modal-active'), 10); } else { m.classList.remove('modal-active'); setTimeout(() => o.classList.add('hidden'), 250); } }
-    function closeAllModals() { toggleModal('itemModal', false); toggleModal('planModal', false); toggleModal('moveModal', false); toggleModal('analyticsQtyModal', false); document.getElementById('analyticsQtyModal').inert=true; analyticsCorrectionIds=[]; pendingPlanItemId = null; }
+    function closeAllModals() { 
+        toggleModal('itemModal', false); toggleModal('planModal', false); toggleModal('moveModal', false); toggleModal('analyticsQtyModal', false);
+        document.getElementById('analyticsQtyModal').inert=true;
+        analyticsCorrectionIds=[]; pendingPlanItemId = null;
+        if(analyticsScrollLocked) unlockAnalyticsScroll();
+        analyticsView=null;
+    }
+    function visibleAnalyticsAnchors() {
+        return Array.from(document.querySelectorAll('#mainContent [data-analytics-anchor],#mainContent details[data-analytics-fold]')).filter(el=>el.getClientRects().length);
+    }
+    function anchorKey(el) {return el.dataset.analyticsAnchor!==undefined?'row:'+el.dataset.analyticsAnchor:'fold:'+el.dataset.analyticsFold;}
+    function rememberAnalyticsView(button) {
+        const y=window.scrollY;
+        const row=button?.closest('[data-analytics-anchor]');
+        const ordered=visibleAnalyticsAnchors();
+        const primary=[];
+        if(row) {
+            primary.push(row);
+            for(let parent=row.parentElement;parent;parent=parent.parentElement) if(parent.matches('details[data-analytics-fold]')) primary.push(parent);
+        }
+        const nearby=ordered.filter(el=>el.getBoundingClientRect().bottom>=0&&el.getBoundingClientRect().top<=window.innerHeight);
+        const anchors=[...new Set([...primary,...nearby])].map(el=>({key:anchorKey(el),top:el.getBoundingClientRect().top}));
+        document.querySelectorAll('details[data-analytics-fold]').forEach(fold=>analyticsOpenState.set(fold.dataset.analyticsFold,fold.open));
+        return {y,mode:analyticsMode,anchors};
+    }
+    function lockAnalyticsScroll(view) {
+        analyticsScrollLocked=true;
+        document.body.style.position='fixed';
+        document.body.style.top='-'+view.y+'px';
+        document.body.style.left='0';
+        document.body.style.right='0';
+        document.body.style.width='100%';
+    }
+    function unlockAnalyticsScroll() {
+        const y=analyticsView?.y||0;
+        if(document.activeElement?.closest('#analyticsQtyModal')) document.activeElement.blur();
+        document.body.style.position='';
+        document.body.style.top='';
+        document.body.style.left='';
+        document.body.style.right='';
+        document.body.style.width='';
+        analyticsScrollLocked=false;
+        window.scrollTo(0,y);
+    }
+    function restoreAnalyticsView(view) {
+        if(!view||currentTab!=='history'||analyticsMode!==view.mode) return;
+        const restore=()=>{
+            if(currentTab!=='history'||analyticsMode!==view.mode||analyticsScrollLocked) return;
+            const visible=new Map(visibleAnalyticsAnchors().map(el=>[anchorKey(el),el]));
+            const anchor=view.anchors.find(a=>visible.has(a.key));
+            const y=anchor?window.scrollY+visible.get(anchor.key).getBoundingClientRect().top-anchor.top:view.y;
+            window.scrollTo(0,Math.max(0,y));
+        };
+        restore();
+        requestAnimationFrame(restore);
+    }
 
-    function openAnalyticsQtyModal(ids) {
+    function openAnalyticsQtyModal(ids,action='edit',button=null) {
         const items=(ids||[]).map(id=>inventory.find(i=>i.id===id)).filter(i=>i && i.qty>0);
         if(!items.length) { showToast('Продукт больше не числится в запасах',true); return; }
+        analyticsAction=action;
+        analyticsView=rememberAnalyticsView(button);
+        lockAnalyticsScroll(analyticsView);
         analyticsCorrectionIds=items.map(i=>i.id);
+        const moving=action==='move';
+        document.getElementById('analyticsQtyTitle').textContent=moving?'Перенести продукт':'Уточнить остаток';
+        document.getElementById('analyticsQtyHint').textContent=moving?'Укажите количество для переноса. Можно перенести часть или все партии.':'Укажите фактическое доступное количество без уже запланированного в меню. Если продукта нет, поставьте 0.';
+        document.getElementById('analyticsQtySave').textContent=moving?'Перенести':'Сохранить';
+        document.getElementById('analyticsZeroBtn').classList.toggle('hidden',moving);
+        document.getElementById('analyticsMoveAllBtn').classList.toggle('hidden',!moving);
+        document.getElementById('analyticsMoveTargetBox').classList.toggle('hidden',!moving);
+        const target=document.getElementById('analyticsMoveTarget');
+        target.replaceChildren();
+        if(moving) {
+            for(const place of [...new Set([...placeOrder,...inventory.map(placeName)])].filter(p=>p!==placeName(items[0]))) {
+                const option=document.createElement('option');option.value=place;option.textContent=place;target.appendChild(option);
+            }
+            target.value=placeName(items[0])===neutralPlace?(target.options[0]?.value||''):neutralPlace;
+        }
         document.getElementById('analyticsQtyProduct').textContent=items[0].name;
         document.getElementById('analyticsQtyLocation').textContent='📍 '+placeName(items[0]);
         document.getElementById('analyticsQtyError').textContent='';
@@ -754,6 +901,13 @@
         });
         document.getElementById('analyticsQtyModal').inert=false;
         toggleModal('analyticsQtyModal',true);
+    }
+    function fillAnalyticsMoveAll() {
+        document.querySelectorAll('#analyticsQtyEntries input').forEach((input,index)=>{
+            const item=inventory.find(i=>i.id===analyticsCorrectionIds[index]);
+            if(item) input.value=String(item.qty);
+        });
+        document.getElementById('analyticsQtyError').textContent='';
     }
     function zeroAnalyticsQuantities() {
         document.querySelectorAll('#analyticsQtyEntries input').forEach(input=>input.value='0');
@@ -779,20 +933,26 @@
     }
     function saveAnalyticsQuantities() {
         const inputs=Array.from(document.querySelectorAll('#analyticsQtyEntries input'));
-        const error=applyAnalyticsCorrections(analyticsCorrectionIds,inputs.map(input=>input.value));
+        const moving=analyticsAction==='move';
+        const values=inputs.map(input=>input.value);
+        const error=moving?applyStockMove(analyticsCorrectionIds,values,document.getElementById('analyticsMoveTarget').value):applyAnalyticsCorrections(analyticsCorrectionIds,values);
         if(error) { document.getElementById('analyticsQtyError').textContent=error; return; }
         // Сохраняем раскрытые уровни даже при мгновенном повторном рендере.
         document.querySelectorAll('details[data-analytics-fold]').forEach(fold=>analyticsOpenState.set(fold.dataset.analyticsFold,fold.open));
+        const view=analyticsView;
         save();
         closeAllModals();
         render();
-        showToast('✅ Остаток уточнён');
+        restoreAnalyticsView(view);
+        showToast(moving?'✅ Перемещено':'✅ Остаток уточнён');
     }
     function openAddModal() { 
         document.getElementById('editItemId').value = ''; 
         document.getElementById('itemName').value = ''; 
         document.getElementById('itemQty').value = 1;
-        if(currentTab==='inventory' && placeOrder.includes(inventoryLocationFilter)) document.getElementById('itemLoc').value=inventoryLocationFilter; 
+        refreshCategorySelect();
+        resetCategoryCreator();
+        if(currentTab==='inventory' && inventoryLocationFilter) ensureLocationOption(inventoryLocationFilter); 
         document.getElementById('itemMinQty').value = 1; 
         document.getElementById('itemDate').valueAsDate = new Date(); 
         document.getElementById('deleteBtn').classList.add('hidden'); 
@@ -806,8 +966,9 @@
         document.getElementById('itemQty').value=i.qty; 
         document.getElementById('itemMinQty').value=i.minQty||1; 
         document.getElementById('itemUnit').value=i.unit; 
-        document.getElementById('itemCat').value=i.category; 
-        document.getElementById('itemLoc').value=i.location; 
+        refreshCategorySelect(i.category);
+        resetCategoryCreator();
+        ensureLocationOption(i.location); 
         document.getElementById('itemDate').value=i.date; 
         document.getElementById('deleteBtn').classList.remove('hidden'); 
         toggleModal('itemModal', true); 
@@ -815,7 +976,7 @@
     function saveItem() { 
         const id = document.getElementById('editItemId').value; 
         const data = { 
-            id: id ? parseInt(id) : Date.now(), 
+            id: id ? parseInt(id) : uniqueItemId(), 
             name: document.getElementById('itemName').value.trim() || 'Продукт', 
             qty: parseFloat(document.getElementById('itemQty').value) || 0, 
             minQty: parseFloat(document.getElementById('itemMinQty').value) || 1, 
@@ -867,90 +1028,71 @@
     }
     function clearPlan() { if(confirm('Сбросить меню?')) { menuPlan={}; save(); render(); showToast('Меню очищено'); } }
     function clearHistory() { if(confirm('Удалить историю?')) { historyData=[]; save(); render(); showToast('История очищена'); } }
-    function exportData() { const d = { inventory, historyData, menuPlan }; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})); a.download=`scandi_${Date.now()}.json`; a.click(); showToast('Экспорт готов'); }
+    function exportData() { const d = { inventory, historyData, menuPlan, customCategories }; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'})); a.download=`scandi_${Date.now()}.json`; a.click(); showToast('Экспорт готов'); }
     function triggerImport() { document.getElementById('importInput').click(); }
-    function handleImport(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); inventory=d.inventory ||[]; historyData=d.historyData ||[]; menuPlan=d.menuPlan ||{}; save(); cleanupOrphanPlanItems(); render(); showToast('Импорт выполнен'); } catch(e){ showToast('Ошибка файла',true); } }; r.readAsText(f); }
+    function handleImport(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); inventory=d.inventory ||[]; historyData=d.historyData ||[]; menuPlan=d.menuPlan ||{}; customCategories=Array.isArray(d.customCategories)?[...new Set(d.customCategories.filter(v=>typeof v==='string'&&v.startsWith('custom:')&&v.length>7))]:[]; save(); cleanupOrphanPlanItems(); render(); showToast('Импорт выполнен'); } catch(e){ showToast('Ошибка файла',true); } }; r.readAsText(f); }
 
     // Улучшенные функции перемещения (без дублирования)
     function openMoveModal(itemId) {
-        const item = inventory.find(i => i.id === itemId);
-        if (!item) return;
-        document.getElementById('moveItemId').value = item.id;
-        document.getElementById('moveProductName').innerText = item.name;
-        document.getElementById('moveFromLoc').innerText = item.location;
-        document.getElementById('moveAvailableQty').innerHTML = `${item.qty} ${item.unit}`;
-        document.getElementById('moveQty').value = item.qty;
-        // Исключаем текущую локацию из выбора
-        const targetSelect = document.getElementById('moveTargetLoc');
-        for (let opt of targetSelect.options) {
-            opt.disabled = (opt.value === item.location);
+        const item=inventory.find(i=>i.id===itemId);
+        if(!item||!(item.qty>0)) return;
+        document.getElementById('moveItemId').value=item.id;
+        document.getElementById('moveProductName').textContent=item.name;
+        document.getElementById('moveFromLoc').textContent=placeName(item);
+        document.getElementById('moveAvailableQty').textContent=item.qty+' '+item.unit;
+        document.getElementById('moveQty').value=item.qty;
+        const target=document.getElementById('moveTargetLoc');
+        target.replaceChildren();
+        for(const place of [...new Set([...placeOrder,...inventory.map(placeName)])].filter(p=>p!==placeName(item))) {
+            const option=document.createElement('option');option.value=place;option.textContent=place;target.appendChild(option);
         }
-        toggleModal('moveModal', true);
+        toggleModal('moveModal',true);
     }
-
     function moveAllQuantity() {
-        const moveQtyInput = document.getElementById('moveQty');
-        const availableSpan = document.getElementById('moveAvailableQty');
-        const qtyMatch = availableSpan.innerText.match(/^([\d\.]+)/);
-        if (qtyMatch) {
-            moveQtyInput.value = parseFloat(qtyMatch[1]);
-        }
+        const item=inventory.find(i=>i.id===Number(document.getElementById('moveItemId').value));
+        if(!item) return;
+        document.getElementById('moveQty').value=String(item.qty);
         confirmMove();
     }
-
+    function uniqueItemId() {
+        let id=Date.now();
+        while(inventory.some(i=>i.id===id)) id++;
+        return id;
+    }
+    function isReservedItem(id) {
+        return Object.values(menuPlan).some(items=>Array.isArray(items)&&items.some(p=>p.itemId===id));
+    }
+    function applyStockMove(ids,values,target) {
+        if(!ids.length||ids.length!==values.length||new Set(ids).size!==ids.length) return 'Нет выбранных продуктов.';
+        if(!target||![...placeOrder,...inventory.map(placeName)].includes(target)) return 'Выберите место хранения.';
+        const updates=ids.map((id,index)=>({item:inventory.find(i=>i.id===id),raw:values[index]}));
+        if(updates.some(u=>!u.item)) return 'Запасы изменились. Откройте перенос заново.';
+        for(const {item,raw} of updates) {
+            if(String(raw).trim()===''||!Number.isFinite(Number(raw))||Number(raw)<0||Number(raw)>Number(item.qty)) return 'Укажите количество от 0 до доступного остатка.';
+            if(placeName(item)===target) return 'Выберите другое место хранения.';
+        }
+        if(!updates.some(u=>Number(u.raw)>0)) return 'Укажите количество для переноса.';
+        for(const {item,raw} of updates) {
+            const qty=Number(raw);
+            if(!qty) continue;
+            const source=placeName(item);
+            const left=Number((Number(item.qty)-qty).toPrecision(12));
+            if(left===0&&!isReservedItem(item.id)) {
+                item.location=target;
+            } else {
+                // Сохраняем дату, единицы, параметры партии и ссылки меню на исходную запись.
+                item.qty=left;
+                inventory.push({...item,id:uniqueItemId(),qty,location:target});
+            }
+            historyData.push({name:item.name,amount:qty,unit:item.unit,location:source+' → '+target,date:new Date().toISOString(),action:'перемещение'});
+        }
+        return '';
+    }
     function confirmMove() {
-        const itemId = parseInt(document.getElementById('moveItemId').value);
-        const sourceItem = inventory.find(i => i.id === itemId);
-        if (!sourceItem) { showToast("Продукт не найден", true); closeAllModals(); return; }
-        
-        let moveQty = parseFloat(document.getElementById('moveQty').value);
-        const targetLoc = document.getElementById('moveTargetLoc').value;
-        
-        if (isNaN(moveQty) || moveQty <= 0) { showToast("Введите корректное количество", true); return; }
-        if (moveQty > sourceItem.qty) { showToast("Нельзя переместить больше, чем есть", true); return; }
-        if (targetLoc === sourceItem.location) { showToast("Целевая локация совпадает с текущей", true); return; }
-        
-        // Ищем продукт в целевой локации с таким же именем, категорией и единицей (без учёта регистра)
-        const targetItem = inventory.find(i => 
-            i.name.toLowerCase() === sourceItem.name.toLowerCase() &&
-            i.category === sourceItem.category &&
-            i.unit === sourceItem.unit &&
-            i.location === targetLoc
-        );
-        
-        // Уменьшаем исходный продукт
-        sourceItem.qty = parseFloat((sourceItem.qty - moveQty).toFixed(3));
-        
-        if (targetItem) {
-            // Объединяем: увеличиваем количество в целевой локации
-            targetItem.qty = parseFloat((targetItem.qty + moveQty).toFixed(3));
-            // Если у целевого нет даты, возьмём из исходного (или оставим свою)
-            if (!targetItem.date && sourceItem.date) targetItem.date = sourceItem.date;
-            // Минимальный порог: возьмём наименьший (чтобы раньше сигнализировать о дефиците)
-            targetItem.minQty = Math.min(targetItem.minQty || 1, sourceItem.minQty || 1);
-        } else {
-            // Создаём новую запись в целевой локации, копируя все параметры
-            inventory.push({
-                id: Date.now(),
-                name: sourceItem.name,
-                qty: moveQty,
-                minQty: sourceItem.minQty,
-                unit: sourceItem.unit,
-                category: sourceItem.category,
-                location: targetLoc,
-                date: sourceItem.date || new Date().toISOString().split('T')[0]
-            });
-        }
-        
-        // Если исходный продукт обнулился, удаляем его
-        if (sourceItem.qty <= 0.0001) {
-            inventory = inventory.filter(i => i.id !== sourceItem.id);
-        }
-        
-        save();
-        closeAllModals();
-        render();
-        showToast(`🔄 Перемещено ${moveQty} ${sourceItem.unit} из ${sourceItem.location} в ${targetLoc}`);
+        const itemId=Number(document.getElementById('moveItemId').value);
+        const error=applyStockMove([itemId],[document.getElementById('moveQty').value],document.getElementById('moveTargetLoc').value);
+        if(error) {showToast(error,true);return;}
+        save();closeAllModals();render();showToast('✅ Перемещено');
     }
 
     document.addEventListener('keydown', e=>{if(e.key==='Escape') closeAllModals();});
